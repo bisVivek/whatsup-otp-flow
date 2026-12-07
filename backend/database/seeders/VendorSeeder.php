@@ -6,29 +6,42 @@ use App\Models\Vendor;
 use Illuminate\Database\Seeder;
 
 /**
- * Two demo grocery vendors. Their WhatsApp numbers come from
- * QUERY_DEMO_VENDOR_PHONES. Without it, new vendors get placeholders nobody
- * owns and existing ones keep the number they have, so a deploy without
- * the variable doesn't undo a number set elsewhere.
+ * The demo grocery stores. With QUERY_DEMO_VENDOR_PHONES set, each number
+ * gets its store (matched by number, so a rename doesn't duplicate it).
+ * Without it, an empty table gets placeholder numbers nobody owns and a
+ * filled one is left alone, so a deploy without the variable never undoes
+ * stores set up elsewhere.
  */
 class VendorSeeder extends Seeder
 {
+    /**
+     * @var list<array{name: string, area: string, placeholder: string}>
+     */
+    private const array Stores = [
+        ['name' => "Vivek's Store", 'area' => 'Azadpur Mandi, Delhi', 'placeholder' => '910000000001'],
+        ['name' => 'Deepak Store', 'area' => 'Okhla, Delhi', 'placeholder' => '910000000002'],
+    ];
+
     public function run(): void
     {
         $phones = config('vendor_queries.demo_vendor_phones');
 
-        $vendors = [
-            ['name' => 'Green Valley Wholesale', 'area' => 'Azadpur Mandi, Delhi', 'placeholder' => '910000000001'],
-            ['name' => 'FreshKart Traders', 'area' => 'Okhla, Delhi', 'placeholder' => '910000000002'],
-        ];
+        if ($phones === []) {
+            if (Vendor::query()->doesntExist()) {
+                foreach (self::Stores as $store) {
+                    Vendor::create(['name' => $store['name'], 'area' => $store['area'], 'phone' => $store['placeholder']]);
+                }
+            }
 
-        foreach ($vendors as $i => $vendor) {
-            $phone = $phones[$i] ?? null;
+            return;
+        }
 
-            if ($phone !== null) {
-                Vendor::updateOrCreate(['name' => $vendor['name']], ['area' => $vendor['area'], 'phone' => $phone]);
-            } else {
-                Vendor::firstOrCreate(['name' => $vendor['name']], ['area' => $vendor['area'], 'phone' => $vendor['placeholder']]);
+        foreach (self::Stores as $i => $store) {
+            if (isset($phones[$i])) {
+                Vendor::updateOrCreate(
+                    ['phone' => $phones[$i]],
+                    ['name' => $store['name'], 'area' => $store['area'], 'is_active' => true],
+                );
             }
         }
     }

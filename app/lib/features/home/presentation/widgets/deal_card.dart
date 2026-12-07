@@ -302,7 +302,7 @@ class _AskButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     container: true,
     button: true,
-    label: 'Ask a vendor about ${item.name} on WhatsApp',
+    label: 'Ask a store about ${item.name} on WhatsApp',
     excludeSemantics: true,
     child: CupertinoButton(
       padding: EdgeInsets.zero,

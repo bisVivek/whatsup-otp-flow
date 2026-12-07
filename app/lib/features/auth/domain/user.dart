@@ -26,11 +26,11 @@ class User {
   String get contact => phone == null ? email : PhoneNumber.format(phone!);
 
   factory User.fromJson(Map<String, dynamic> json) => User(
-        id: json['id'] as int,
-        name: json['name'] as String,
-        email: json['email'] as String,
-        phone: json['phone'] as String?,
-      );
+    id: json['id'] as int,
+    name: json['name'] as String,
+    email: json['email'] as String,
+    phone: json['phone'] as String?,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -52,9 +52,9 @@ class OtpTicket {
   final Duration resendIn;
 
   factory OtpTicket.fromJson(Map<String, dynamic> json) => OtpTicket(
-        expiresIn: Duration(seconds: (json['expires_in'] as num?)?.toInt() ?? 300),
-        resendIn: Duration(seconds: (json['resend_in'] as num?)?.toInt() ?? 30),
-      );
+    expiresIn: Duration(seconds: (json['expires_in'] as num?)?.toInt() ?? 300),
+    resendIn: Duration(seconds: (json['resend_in'] as num?)?.toInt() ?? 30),
+  );
 }
 
 class AuthSession {
@@ -64,7 +64,7 @@ class AuthSession {
   final User user;
 
   factory AuthSession.fromJson(Map<String, dynamic> json) => AuthSession(
-        token: json['token'] as String,
-        user: User.fromJson(json['user'] as Map<String, dynamic>),
-      );
+    token: json['token'] as String,
+    user: User.fromJson(json['user'] as Map<String, dynamic>),
+  );
 }

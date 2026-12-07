@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../queries/domain/vendor_query.dart';
 import '../domain/grocery.dart';
 
 /// One row of the basket: a single item, or a whole build-your-own box.
@@ -120,3 +121,17 @@ final cartProvider =
     NotifierProvider.autoDispose<CartController, List<CartLine>>(
       CartController.new,
     );
+
+extension CartLineQuery on CartLine {
+  /// This line as a line of a WhatsApp query. A box's contents go in its
+  /// name, since they don't fit as a pack size.
+  QueryItem toQueryItem() {
+    final fits = detail.length <= 20;
+    final name = fits ? title : '$title ($detail)';
+    return QueryItem(
+      name: name.length > 80 ? '${name.substring(0, 79)}…' : name,
+      quantity: qty,
+      unit: fits ? detail : null,
+    );
+  }
+}

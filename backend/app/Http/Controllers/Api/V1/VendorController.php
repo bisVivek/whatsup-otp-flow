@@ -7,13 +7,14 @@ use App\Models\Vendor;
 use Illuminate\Http\JsonResponse;
 
 /**
- * The vendors a buyer can send a query to. Their numbers stay private.
+ * The stores a buyer can send a query to, with the WhatsApp number each
+ * query goes to.
  */
 class VendorController extends Controller
 {
     public function __invoke(): JsonResponse
     {
-        $vendors = Vendor::query()->active()->orderBy('id')->get(['id', 'name', 'area']);
+        $vendors = Vendor::query()->active()->orderBy('id')->get(['id', 'name', 'area', 'phone']);
 
         return response()->json(['data' => $vendors]);
     }

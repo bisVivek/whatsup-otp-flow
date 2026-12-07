@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\VendorQuery;
+use Database\Seeders\VendorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -49,15 +50,37 @@ class VendorQueryTest extends TestCase
         ];
     }
 
-    public function test_buyers_see_active_vendors_without_their_numbers(): void
+    public function test_buyers_see_active_stores_with_their_whatsapp_numbers(): void
     {
-        $vendor = Vendor::factory()->create(['name' => 'Green Valley Wholesale']);
+        $vendor = Vendor::factory()->create(['name' => "Vivek's Store", 'phone' => '919811111111']);
         Vendor::factory()->inactive()->create();
         Sanctum::actingAs($this->buyer);
 
         $this->getJson('/api/v1/vendors')
             ->assertOk()
-            ->assertExactJson(['data' => [['id' => $vendor->id, 'name' => 'Green Valley Wholesale', 'area' => $vendor->area]]]);
+            ->assertExactJson(['data' => [[
+                'id' => $vendor->id,
+                'name' => "Vivek's Store",
+                'area' => $vendor->area,
+                'phone' => '919811111111',
+            ]]]);
+    }
+
+    public function test_the_seeder_names_stores_by_number_and_leaves_them_alone_without_numbers(): void
+    {
+        $old = Vendor::factory()->create(['name' => 'Green Valley Wholesale', 'phone' => '919811111111']);
+
+        config(['vendor_queries.demo_vendor_phones' => ['919811111111', '919822222222']]);
+        $this->seed(VendorSeeder::class);
+
+        $this->assertSame("Vivek's Store", $old->fresh()->name);
+        $this->assertSame('Deepak Store', Vendor::where('phone', '919822222222')->value('name'));
+        $this->assertSame(2, Vendor::count());
+
+        config(['vendor_queries.demo_vendor_phones' => []]);
+        $this->seed(VendorSeeder::class);
+
+        $this->assertSame(['919811111111', '919822222222'], Vendor::orderBy('id')->pluck('phone')->all());
     }
 
     public function test_a_single_query_goes_to_the_vendor_on_whatsapp(): void

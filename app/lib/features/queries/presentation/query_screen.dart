@@ -9,6 +9,7 @@ import '../../../ui/app_text_field.dart';
 import '../../../ui/grouped_section.dart';
 import '../../../ui/inline_message.dart';
 import '../../../ui/slow_hint.dart';
+import '../../home/domain/grocery.dart';
 import '../data/queries_repository.dart';
 import '../domain/vendor_query.dart';
 import 'sent_queries_screen.dart';
@@ -19,18 +20,27 @@ import 'sent_queries_screen.dart';
 /// vendor ticked, all of them to start with. Each vendor gets its own
 /// WhatsApp message with the buyer's number to reply to.
 class QueryScreen extends ConsumerStatefulWidget {
-  const QueryScreen({super.key, required this.items, required this.bulk});
+  const QueryScreen({
+    super.key,
+    required this.items,
+    required this.bulk,
+    this.vendorId,
+  });
 
   final List<QueryItem> items;
   final bool bulk;
+
+  /// The store to start with; otherwise the first, or all for bulk.
+  final int? vendorId;
 
   static Future<void> open(
     BuildContext context, {
     required List<QueryItem> items,
     required bool bulk,
+    int? vendorId,
   }) => Navigator.of(context, rootNavigator: true).push(
     CupertinoPageRoute<void>(
-      builder: (_) => QueryScreen(items: items, bulk: bulk),
+      builder: (_) => QueryScreen(items: items, bulk: bulk, vendorId: vendorId),
     ),
   );
 
@@ -65,6 +75,40 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
     }
   });
 
+  /// Shop items not in the query yet.
+  List<GroceryItem> get _addable => [
+    for (final g in Catalog.all)
+      if (!_items.any((i) => i.name == g.name)) g,
+  ];
+
+  Future<void> _addItem() async {
+    final picked = await showCupertinoModalPopup<GroceryItem>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Add an item to the query'),
+        actions: [
+          for (final g in _addable)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(context, g),
+              child: Text('${g.name} · ${g.unit}'),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+    if (picked == null) return;
+    setState(() {
+      _error = null;
+      _items = [
+        ..._items,
+        QueryItem(name: picked.name, quantity: 1, unit: picked.unit),
+      ];
+    });
+  }
+
   void _step(int i, int by) => setState(() {
     final q = (_items[i].quantity + by).clamp(1, 10000);
     _items = [..._items]..[i] = _items[i].withQuantity(q);
@@ -76,7 +120,11 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
         if (_picked!.contains(v.id)) v.id,
     ];
     if (ids.isEmpty) {
-      setState(() => _error = 'Pick at least one vendor');
+      setState(() => _error = 'Pick at least one store');
+      return;
+    }
+    if (_items.isEmpty) {
+      setState(() => _error = 'Add at least one item');
       return;
     }
     setState(() {
@@ -118,7 +166,7 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
                   '${d.sent ? '' : " (couldn't send)"}',
                 ),
               const SizedBox(height: AppSpace.x2),
-              const Text('Vendors reply to you on WhatsApp.'),
+              const Text('Stores reply to you on WhatsApp.'),
             ],
           ),
         ),
@@ -160,11 +208,13 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
         child: vendors.when(
           loading: () => const Center(child: CupertinoActivityIndicator()),
           error: (e, _) => _Retry(
-            message: e is ApiException ? e.message : "Couldn't load vendors",
+            message: e is ApiException ? e.message : "Couldn't load stores",
             onRetry: () => ref.invalidate(vendorsProvider),
           ),
           data: (list) {
-            _picked ??= widget.bulk
+            _picked ??= widget.vendorId != null
+                ? {widget.vendorId!}
+                : widget.bulk
                 ? {for (final v in list) v.id}
                 : {if (list.isNotEmpty) list.first.id};
             return ListView(
@@ -173,9 +223,9 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
               children: [
                 Text(
                   widget.bulk
-                      ? 'One query with all these items goes to every vendor '
+                      ? 'One query with all these items goes to every store '
                             'you tick, each on WhatsApp.'
-                      : 'Ask a vendor for their best price on WhatsApp.',
+                      : 'Ask a store for its best price on WhatsApp.',
                   style: AppText.callout.copyWith(color: muted),
                 ),
                 const SizedBox(height: AppSpace.x5),
@@ -192,16 +242,22 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
                           onPlus: _sending ? null : () => _step(i, 1),
                         ),
                       ),
+                    if (_addable.isNotEmpty)
+                      GroupedRow(
+                        icon: CupertinoIcons.plus,
+                        title: 'Add item',
+                        onTap: _sending ? null : _addItem,
+                      ),
                   ],
                 ),
                 const SizedBox(height: AppSpace.x5),
                 GroupedSection(
-                  header: widget.bulk ? 'SEND TO' : 'VENDOR',
+                  header: widget.bulk ? 'SEND TO' : 'STORE',
                   children: [
                     for (final v in list)
                       GroupedRow(
                         title: v.name,
-                        value: v.area,
+                        value: v.displayPhone ?? v.area,
                         onTap: _sending ? null : () => _toggle(v),
                         trailing: Semantics(
                           checked: _picked!.contains(v.id),
@@ -243,7 +299,7 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
                 const SizedBox(height: AppSpace.x6),
                 AppButton(
                   label: _picked!.length > 1
-                      ? 'Send to ${_picked!.length} vendors'
+                      ? 'Send to ${_picked!.length} stores'
                       : 'Send on WhatsApp',
                   loading: _sending,
                   onPressed: list.isEmpty ? null : () => _send(list),
@@ -251,7 +307,7 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
                 SlowHint(waiting: _sending),
                 const SizedBox(height: AppSpace.x3),
                 Text(
-                  'Your name and WhatsApp number go with the query so vendors '
+                  'Your name and WhatsApp number go with the query so stores '
                   'can reply.',
                   textAlign: TextAlign.center,
                   style: AppText.footnote.copyWith(
@@ -260,7 +316,7 @@ class _QueryScreenState extends ConsumerState<QueryScreen> {
                 ),
                 if (list.isEmpty)
                   Text(
-                    'No vendors yet',
+                    'No stores yet',
                     style: AppText.body.copyWith(color: ink),
                   ),
               ],

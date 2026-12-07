@@ -1,16 +1,38 @@
-/// A grocery supplier the buyer can ask on WhatsApp.
+/// A grocery store the buyer can ask on WhatsApp.
 class Vendor {
-  const Vendor({required this.id, required this.name, this.area});
+  const Vendor({required this.id, required this.name, this.area, this.phone});
 
   factory Vendor.fromJson(Map<String, dynamic> json) => Vendor(
     id: json['id'] as int,
     name: json['name'] as String,
     area: json['area'] as String?,
+    phone: json['phone'] as String?,
   );
 
   final int id;
   final String name;
   final String? area;
+
+  /// The WhatsApp number queries go to, e.g. 918171152213.
+  final String? phone;
+
+  /// "+91 81711 52213" for Indian numbers, the digits with a "+" otherwise.
+  String? get displayPhone {
+    final p = phone;
+    if (p == null) return null;
+    if (p.length == 12 && p.startsWith('91')) {
+      return '+91 ${p.substring(2, 7)} ${p.substring(7)}';
+    }
+    return '+$p';
+  }
+
+  /// "AB" from "Ab Cd", for the store's badge.
+  String get initials => name
+      .split(RegExp(r"[\s']+"))
+      .where((w) => w.isNotEmpty && w != 's')
+      .take(2)
+      .map((w) => w[0].toUpperCase())
+      .join();
 }
 
 /// One line of a query: how many of what pack.

@@ -8,6 +8,7 @@ import '../../../ui/reveal.dart';
 import '../../../ui/tab_entrance.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../queries/presentation/sent_queries_screen.dart';
+import '../../queries/presentation/stores_screen.dart';
 import '../application/cart_controller.dart';
 import '../domain/grocery.dart';
 import 'widgets/produce_art.dart';
@@ -90,6 +91,12 @@ class ProfileScreen extends ConsumerWidget {
                             : '${lines.count} · ${rupees(lines.total)}',
                         showChevron: true,
                         onTap: onOpenBasket,
+                      ),
+                      GroupedRow(
+                        icon: CupertinoIcons.building_2_fill,
+                        title: 'Stores',
+                        showChevron: true,
+                        onTap: () => StoresScreen.open(context),
                       ),
                       GroupedRow(
                         icon: CupertinoIcons.chat_bubble_2,
