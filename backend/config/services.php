@@ -55,6 +55,10 @@ return [
         'template' => env('AMICA_WHATSAPP_OTP_TEMPLATE', 'login_otp'),
         'language' => env('AMICA_WHATSAPP_TEMPLATE_LANGUAGE', 'en'),
         'timeout' => (int) env('AMICA_WHATSAPP_TIMEOUT', 10),
+        // Approved "Utility" template for vendor queries, five body params:
+        // buyer, WhatsApp, items, budget, note. Unset: plain text, which
+        // only reaches vendors who messaged the business in the last 24h.
+        'query_template' => env('AMICA_WHATSAPP_QUERY_TEMPLATE'),
     ],
 
     'slack' => [

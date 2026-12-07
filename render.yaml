@@ -70,3 +70,10 @@ services:
         value: otp_verification
       - key: AMICA_WHATSAPP_TEMPLATE_LANGUAGE
         value: en
+      - key: QUERY_SENDER
+        value: amica
+      - key: AMICA_WHATSAPP_QUERY_TEMPLATE
+        value: vendor_query
+      # The demo vendors' WhatsApp numbers, comma separated.
+      - key: QUERY_DEMO_VENDOR_PHONES
+        sync: false

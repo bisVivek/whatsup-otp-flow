@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../queries/domain/vendor_query.dart';
+import '../../../queries/presentation/query_screen.dart';
 import '../../domain/grocery.dart';
 import 'hero_carousel.dart' show heroInk;
 import 'produce_art.dart';
@@ -129,15 +131,23 @@ class _DealCardState extends State<DealCard>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                item.name,
-                maxLines: 2,
-                style: AppText.title.copyWith(
-                  fontSize: 20,
-                  height: 1.05,
-                  fontWeight: FontWeight.w800,
-                  color: heroInk,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.name,
+                      maxLines: 2,
+                      style: AppText.title.copyWith(
+                        fontSize: 20,
+                        height: 1.05,
+                        fontWeight: FontWeight.w800,
+                        color: heroInk,
+                      ),
+                    ),
+                  ),
+                  _AskButton(item: item),
+                ],
               ),
               const SizedBox(height: 4),
               Text(
@@ -280,4 +290,41 @@ class _AddButtonState extends State<AddButton> {
       ),
     );
   }
+}
+
+/// Asks a vendor about this item on WhatsApp.
+class _AskButton extends StatelessWidget {
+  const _AskButton({required this.item});
+
+  final GroceryItem item;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    label: 'Ask a vendor about ${item.name} on WhatsApp',
+    excludeSemantics: true,
+    child: CupertinoButton(
+      padding: EdgeInsets.zero,
+      minimumSize: const Size.square(32),
+      onPressed: () => QueryScreen.open(
+        context,
+        bulk: false,
+        items: [QueryItem(name: item.name, quantity: 1, unit: item.unit)],
+      ),
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: heroInk.withAlpha(22),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          CupertinoIcons.chat_bubble_text_fill,
+          size: 17,
+          color: heroInk,
+        ),
+      ),
+    ),
+  );
 }

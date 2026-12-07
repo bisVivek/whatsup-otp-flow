@@ -7,6 +7,7 @@ import '../../../ui/grouped_section.dart';
 import '../../../ui/reveal.dart';
 import '../../../ui/tab_entrance.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../queries/presentation/sent_queries_screen.dart';
 import '../application/cart_controller.dart';
 import '../domain/grocery.dart';
 import 'widgets/produce_art.dart';
@@ -89,6 +90,17 @@ class ProfileScreen extends ConsumerWidget {
                             : '${lines.count} · ${rupees(lines.total)}',
                         showChevron: true,
                         onTap: onOpenBasket,
+                      ),
+                      GroupedRow(
+                        icon: CupertinoIcons.chat_bubble_2,
+                        title: 'WhatsApp queries',
+                        showChevron: true,
+                        onTap: () =>
+                            Navigator.of(context, rootNavigator: true).push(
+                              CupertinoPageRoute<void>(
+                                builder: (_) => const SentQueriesScreen(),
+                              ),
+                            ),
                       ),
                     ],
                   ),

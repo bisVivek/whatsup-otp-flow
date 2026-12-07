@@ -22,5 +22,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'deepak.kumar@gmail.com'],
             ['name' => 'Deepak Kumar', 'phone' => '919999999999', 'password' => null],
         );
+
+        $this->call(VendorSeeder::class);
     }
 }

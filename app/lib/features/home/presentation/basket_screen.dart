@@ -5,6 +5,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../ui/app_button.dart';
 import '../../../ui/reveal.dart';
 import '../../../ui/tab_entrance.dart';
+import '../../queries/domain/vendor_query.dart';
+import '../../queries/presentation/query_screen.dart';
 import '../application/cart_controller.dart';
 import '../domain/grocery.dart';
 import 'widgets/produce_art.dart';
@@ -141,12 +143,33 @@ class BasketScreen extends ConsumerWidget {
                       label: 'Checkout · ${rupees(lines.total)}',
                       onPressed: () => _checkout(context),
                     ),
+                    const SizedBox(height: AppSpace.x2),
+                    AppButton.secondary(
+                      label: 'Bulk WhatsApp query to vendors',
+                      onPressed: () => QueryScreen.open(
+                        context,
+                        bulk: true,
+                        items: [for (final l in lines) _queryItem(l)],
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
         ],
       ),
+    );
+  }
+
+  /// A basket line as a query line. A box's contents go in its name, since
+  /// they don't fit as a pack size.
+  static QueryItem _queryItem(CartLine line) {
+    final fits = line.detail.length <= 20;
+    final name = fits ? line.title : '${line.title} (${line.detail})';
+    return QueryItem(
+      name: name.length > 80 ? '${name.substring(0, 79)}…' : name,
+      quantity: line.qty,
+      unit: fits ? line.detail : null,
     );
   }
 
