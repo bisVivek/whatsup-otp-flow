@@ -6,16 +6,18 @@ use App\Exceptions\LoginCodeDeliveryException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Sends the code as an approved WhatsApp authentication template through
  * the AMICA panel (chat.growwithamica.com).
  *
- * Settings live in `services.amica_whatsapp`. The request body follows the
- * WhatsApp Cloud API template format, which WhatsApp BSP panels pass on to
- * Meta: the code fills the body's {{1}} and the "Copy code" button. If the
- * panel expects a different body, {@see payload()} is the only place to
- * change.
+ * Settings live in `services.amica_whatsapp`. AMICA's body is not the
+ * WhatsApp Cloud API template format: `to` is E.164 with a leading "+",
+ * `template.language` is a plain code string, and the body's variables go
+ * in `template.params` as plain strings (AMICA ignores `components`). The
+ * code fills the body's {{1}}. If the panel expects a different body,
+ * {@see payload()} is the only place to change.
  *
  * Not retried: a resend would deliver a second message.
  */
@@ -46,9 +48,22 @@ class AmicaWhatsAppSender implements LoginCodeSender
             throw new LoginCodeDeliveryException('AMICA WhatsApp refused the message', [
                 'phone' => $phone,
                 'status' => $response->status(),
-                'body' => mb_substr($response->body(), 0, 1000),
+                'body' => $this->loggableBody($response, $code),
             ]);
         }
+
+        Log::info('AMICA WhatsApp accepted the message', [
+            'phone' => $phone,
+            'message_id' => $response->json('data.message_id'),
+        ]);
+    }
+
+    /**
+     * The panel's answer for the log, without the code in case it echoes it.
+     */
+    private function loggableBody(Response $response, #[\SensitiveParameter] string $code): string
+    {
+        return mb_substr(str_replace($code, '******', $response->body()), 0, 1000);
     }
 
     /**
@@ -60,37 +75,23 @@ class AmicaWhatsAppSender implements LoginCodeSender
         return [
             'messaging_product' => 'whatsapp',
             'recipient_type' => 'individual',
-            'to' => $phone,
+            'to' => '+'.$phone,
             'type' => 'template',
             'template' => [
                 'name' => (string) $config['template'],
-                'language' => ['code' => (string) $config['language']],
-                'components' => [
-                    [
-                        'type' => 'body',
-                        'parameters' => [['type' => 'text', 'text' => $code]],
-                    ],
-                    [
-                        'type' => 'button',
-                        'sub_type' => 'url',
-                        'index' => '0',
-                        'parameters' => [['type' => 'text', 'text' => $code]],
-                    ],
-                ],
+                'language' => (string) $config['language'],
+                'params' => [$code],
             ],
         ];
     }
 
     /**
-     * Some panels answer 200 with `"success": false` or `"status": "error"`.
+     * AMICA answers with WhatsApp's message id in `data.message_id`; anything
+     * else is a refusal. It means WhatsApp took the message, not that it
+     * reached the phone.
      */
     private function accepted(Response $response): bool
     {
-        if (! $response->successful()) {
-            return false;
-        }
-
-        return $response->json('success') !== false
-            && ! in_array($response->json('status'), ['error', 'failed'], true);
+        return $response->successful() && filled($response->json('data.message_id'));
     }
 }
