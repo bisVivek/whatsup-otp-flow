@@ -29,6 +29,22 @@ return [
     ],
 
     /*
+    | WhatsApp sign in codes straight through Meta's WhatsApp Cloud API. The
+    | template must be an approved "Authentication" template with a
+    | copy-code button. The phone number id and a permanent System User
+    | token come from Meta Business Manager.
+    */
+    'meta_whatsapp' => [
+        'graph_url' => env('META_WHATSAPP_GRAPH_URL', 'https://graph.facebook.com'),
+        'graph_version' => env('META_WHATSAPP_GRAPH_VERSION', 'v23.0'),
+        'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),
+        'access_token' => env('META_WHATSAPP_ACCESS_TOKEN'),
+        'template' => env('META_WHATSAPP_OTP_TEMPLATE', 'login_otp'),
+        'language' => env('META_WHATSAPP_TEMPLATE_LANGUAGE', 'en'),
+        'timeout' => (int) env('META_WHATSAPP_TIMEOUT', 10),
+    ],
+
+    /*
     | WhatsApp sign in codes through the AMICA panel. The template must be
     | an approved WhatsApp "Authentication" template with a copy-code button.
     */

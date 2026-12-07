@@ -15,9 +15,10 @@ $testAccounts = collect(explode(',', (string) env('OTP_TEST_ACCOUNTS', '')))
 return [
 
     /*
-    | Who delivers the code: "amica" sends it on WhatsApp through the AMICA
-    | panel (see services.amica_whatsapp); "log" writes it to the log for
-    | local development.
+    | Who delivers the code: "meta" sends it on WhatsApp straight through
+    | Meta's Cloud API (see services.meta_whatsapp); "amica" through the
+    | AMICA panel (see services.amica_whatsapp); "log" writes it to the log
+    | for local development.
     */
     'sender' => env('OTP_SENDER', 'log'),
 

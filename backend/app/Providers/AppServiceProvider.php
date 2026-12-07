@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\Auth\AmicaWhatsAppSender;
 use App\Services\Auth\LoginCodeSender;
 use App\Services\Auth\LogLoginCodeSender;
+use App\Services\Auth\MetaWhatsAppSender;
 use App\Services\Auth\PhoneNumber;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,9 +18,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(LoginCodeSender::class, fn (): LoginCodeSender => match (config('otp.sender')) {
+            'meta' => new MetaWhatsAppSender,
             'amica' => new AmicaWhatsAppSender,
             'log' => new LogLoginCodeSender,
-            default => throw new InvalidArgumentException('OTP_SENDER must be "amica" or "log".'),
+            default => throw new InvalidArgumentException('OTP_SENDER must be "meta", "amica" or "log".'),
         });
     }
 
