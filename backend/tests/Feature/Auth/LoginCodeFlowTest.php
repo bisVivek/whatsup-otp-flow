@@ -102,6 +102,24 @@ class LoginCodeFlowTest extends TestCase
         }
     }
 
+    public function test_behind_a_proxy_each_client_gets_its_own_request_limit(): void
+    {
+        // As on Render: one proxy address, the client named in X-Forwarded-For.
+        $askFrom = fn (string $client, int $n) => $this
+            ->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
+            ->withHeader('X-Forwarded-For', $client)
+            ->postJson(self::REQUEST, ['phone' => sprintf('9190000000%02d', $n)]);
+
+        foreach (range(1, 11) as $n) {
+            $askFrom("203.0.113.{$n}", $n)->assertOk();
+        }
+
+        foreach (range(1, 10) as $n) {
+            $askFrom('198.51.100.7', 20 + $n)->assertOk();
+        }
+        $askFrom('198.51.100.7', 31)->assertStatus(429);
+    }
+
     public function test_a_malformed_number_is_rejected(): void
     {
         foreach (['12345', 'not-a-number', '+0 123 456 7890'] as $phone) {

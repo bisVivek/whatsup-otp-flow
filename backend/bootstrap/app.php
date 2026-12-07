@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // On Render every request arrives through its proxy, which names the
+        // client in X-Forwarded-For. Trusting it keeps the per-IP code limits
+        // per client instead of one bucket shared by everyone.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

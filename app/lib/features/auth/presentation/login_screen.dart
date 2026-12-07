@@ -10,6 +10,7 @@ import '../../../ui/app_text_field.dart';
 import '../../../ui/brand_mark.dart';
 import '../../../ui/inline_message.dart';
 import '../../../ui/reveal.dart';
+import '../../../ui/slow_hint.dart';
 import '../../../ui/wave_header.dart';
 import '../application/otp_flow_controller.dart';
 import 'widgets/auth_layout.dart';
@@ -147,6 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                             onPressed: _submit,
                           ),
                         ),
+                        SlowHint(waiting: flow.busy),
                         if (!keyboardUp) ...[
                           const SizedBox(height: AppSpace.x6),
                           RiderIntro(

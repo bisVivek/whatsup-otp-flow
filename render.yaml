@@ -1,0 +1,72 @@
+# Render blueprint: the Laravel API from backend/ as a free Docker web service
+# at https://erizo-api.onrender.com (Render adds a suffix if the name is
+# taken). The database is a Neon Postgres, given as DB_URL. Values marked
+# sync: false are secrets: Render asks for them when the blueprint is applied.
+services:
+  - type: web
+    name: erizo-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /up
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: APP_NAME
+        value: Erizo
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      # No worker on the free plan: run anything queued straight away.
+      - key: QUEUE_CONNECTION
+        value: sync
+
+      - key: OTP_SENDER
+        value: amica
+      - key: OTP_DEFAULT_COUNTRY_CODE
+        value: "91"
+      - key: OTP_TTL
+        value: "300"
+      - key: OTP_RESEND_AFTER
+        value: "30"
+      - key: OTP_MAX_ATTEMPTS
+        value: "5"
+      - key: AUTH_TOKEN_TTL_DAYS
+        value: "30"
+      # Demo sign in with a fixed code, as number:code pairs.
+      - key: OTP_TEST_ACCOUNTS
+        sync: false
+
+      - key: AMICA_WHATSAPP_BASE_URL
+        value: https://chat.growwithamica.com
+      - key: AMICA_WHATSAPP_SEND_PATH
+        value: /api/v1/messages
+      - key: AMICA_WHATSAPP_API_KEY
+        sync: false
+      - key: AMICA_WHATSAPP_OTP_TEMPLATE
+        value: otp_verification
+      - key: AMICA_WHATSAPP_TEMPLATE_LANGUAGE
+        value: en

@@ -7,7 +7,9 @@ import 'package:lottie/lottie.dart';
 
 import '../core/router/splash_gate.dart';
 import '../core/theme/app_theme.dart';
+import '../features/auth/application/auth_controller.dart';
 import 'brand_mark.dart';
+import 'slow_hint.dart';
 
 /// The launch splash, after the waged.io one. One timeline:
 ///
@@ -90,6 +92,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
     double v(Animation<double> a) => still ? 1 : a.value;
+    final auth = ref.watch(authControllerProvider);
+    final restoring = auth.isLoading && !auth.hasValue;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -130,6 +134,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         ],
                       ),
                     ),
+                  ),
+                ),
+                // Past the animation and still checking the saved session:
+                // the server is most likely waking up.
+                Positioned(
+                  left: AppSpace.page,
+                  right: AppSpace.page,
+                  bottom: MediaQuery.paddingOf(context).bottom + AppSpace.x8,
+                  child: SlowHint(
+                    waiting: restoring,
+                    color: const Color(0xE6FFFFFF),
+                    after: const Duration(seconds: 6),
                   ),
                 ),
               ],

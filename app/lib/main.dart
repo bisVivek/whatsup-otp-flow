@@ -7,6 +7,7 @@ import 'features/auth/application/auth_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  wakeServer();
   runApp(
     ProviderScope(
       overrides: [

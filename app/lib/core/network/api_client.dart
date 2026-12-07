@@ -26,8 +26,9 @@ class ApiClient {
           handler.next(options);
         },
         onError: (error, handler) async {
-          final hadToken =
-              error.requestOptions.headers.containsKey('Authorization');
+          final hadToken = error.requestOptions.headers.containsKey(
+            'Authorization',
+          );
           if (error.response?.statusCode == 401 && hadToken) {
             await onUnauthorized();
           }
@@ -66,16 +67,35 @@ final unauthorizedHandlerProvider = Provider<UnauthorizedHandler>(
   (ref) => () async {},
 );
 
+/// Generous on purpose: on Render's free plan the API sleeps when idle and
+/// answers the first request only once it's up again, in up to a minute.
+const _connectTimeout = Duration(seconds: 20);
+const _receiveTimeout = Duration(seconds: 75);
+
 final dioProvider = Provider<Dio>((ref) {
   return Dio(
     BaseOptions(
       baseUrl: Env.apiBaseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 15),
+      connectTimeout: _connectTimeout,
+      receiveTimeout: _receiveTimeout,
       headers: {'Accept': 'application/json'},
     ),
   );
 });
+
+/// Nudges a sleeping server awake as the app opens, so it's likely up by the
+/// time someone has typed their number. Fire and forget: failures don't
+/// matter here.
+void wakeServer() {
+  final up = Uri.parse(Env.apiBaseUrl).resolve('/up');
+  Dio(
+    BaseOptions(
+      connectTimeout: _connectTimeout,
+      receiveTimeout: _receiveTimeout,
+      responseType: ResponseType.plain,
+    ),
+  ).getUri<String>(up).then<void>((_) {}, onError: (Object _) {});
+}
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(
