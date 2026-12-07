@@ -59,6 +59,8 @@ return [
         // buyer, WhatsApp, items, budget, note. Unset: plain text, which
         // only reaches vendors who messaged the business in the last 24h.
         'query_template' => env('AMICA_WHATSAPP_QUERY_TEMPLATE'),
+        // Exactly as the template was approved in, e.g. en_US.
+        'query_language' => env('AMICA_WHATSAPP_QUERY_TEMPLATE_LANGUAGE', env('AMICA_WHATSAPP_TEMPLATE_LANGUAGE', 'en')),
     ],
 
     'slack' => [

@@ -74,6 +74,8 @@ services:
         value: amica
       - key: AMICA_WHATSAPP_QUERY_TEMPLATE
         value: vendor_query
+      - key: AMICA_WHATSAPP_QUERY_TEMPLATE_LANGUAGE
+        value: en_US
       # The demo vendors' WhatsApp numbers, comma separated.
       - key: QUERY_DEMO_VENDOR_PHONES
         sync: false

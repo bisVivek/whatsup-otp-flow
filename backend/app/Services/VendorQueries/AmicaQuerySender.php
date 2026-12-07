@@ -29,7 +29,7 @@ class AmicaQuerySender implements QuerySender
         $content = filled($template)
             ? ['type' => 'template', 'template' => [
                 'name' => (string) $template,
-                'language' => (string) ($config['language'] ?? 'en'),
+                'language' => (string) ($config['query_language'] ?? $config['language'] ?? 'en'),
                 'params' => $message->params,
             ]]
             : ['type' => 'text', 'text' => $message->text];

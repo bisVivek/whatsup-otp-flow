@@ -151,7 +151,7 @@ class VendorQueryTest extends TestCase
 
     public function test_with_a_query_template_the_query_goes_as_that_template(): void
     {
-        config(['services.amica_whatsapp.query_template' => 'vendor_query', 'services.amica_whatsapp.language' => 'en']);
+        config(['services.amica_whatsapp.query_template' => 'vendor_query', 'services.amica_whatsapp.query_language' => 'en_US']);
         Http::fake(['chat.growwithamica.com/*' => Http::response(['data' => ['message_id' => 'wamid.t']])]);
         $vendor = Vendor::factory()->create(['phone' => '919811111111']);
         Sanctum::actingAs($this->buyer);
@@ -169,7 +169,7 @@ class VendorQueryTest extends TestCase
             && $request['type'] === 'template'
             && ! isset($request['text'])
             && $request['template']['name'] === 'vendor_query'
-            && $request['template']['language'] === 'en'
+            && $request['template']['language'] === 'en_US'
             && $request['template']['params'] === [
                 'Asha Rao',
                 '+919876543210',
