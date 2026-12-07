@@ -12,44 +12,59 @@ import 'support/fakes.dart';
 class FakeDashboardRepository implements DashboardRepository {
   @override
   Future<Dashboard> fetch() async => Dashboard(
-        title: 'Coming soon',
-        quip: 'Nothing to see yet. We checked twice',
-        progress: LaunchProgress(
-          percent: 97,
-          status: 'Building',
-          caption: 'The last 3% is the hard part',
-          stuckSince: DateTime(2026, 3, 14),
-          daysStuck: 255,
-        ),
-        stats: const [
-          Stat(label: 'Features shipped', value: '0', note: 'Same as last month'),
-          Stat(label: 'Meetings about it', value: '14', note: '+6 vs last week'),
-          Stat(label: 'Coffee', value: '38 L', note: 'Steady'),
-        ],
-        roadmap: const [
-          RoadmapItem(title: 'Dark mode', status: 'Shipped', state: RoadmapState.shipped),
-        ],
-        notifyLaunch: false,
-      );
+    title: 'Coming soon',
+    quip: 'Nothing to see yet. We checked twice',
+    progress: LaunchProgress(
+      percent: 97,
+      status: 'Building',
+      caption: 'The last 3% is the hard part',
+      stuckSince: DateTime(2026, 3, 14),
+      daysStuck: 255,
+    ),
+    stats: const [
+      Stat(label: 'Features shipped', value: '0', note: 'Same as last month'),
+      Stat(label: 'Meetings about it', value: '14', note: '+6 vs last week'),
+      Stat(label: 'Coffee', value: '38 L', note: 'Steady'),
+    ],
+    roadmap: const [
+      RoadmapItem(
+        title: 'Dark mode',
+        status: 'Shipped',
+        state: RoadmapState.shipped,
+      ),
+    ],
+    notifyLaunch: false,
+  );
 
   @override
   Future<bool> setNotifyLaunch(bool value) async => value;
 }
 
 void main() {
-  testWidgets('WhatsApp number, code, then the coming soon dashboard', (tester) async {
+  testWidgets('WhatsApp number, code, then the coming soon dashboard', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1179, 2556);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    // The login rider rides on the spot forever, so nothing would settle;
+    // with reduced motion it stands still (see rider_intro_test.dart).
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
-        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
-        dashboardRepositoryProvider.overrideWithValue(FakeDashboardRepository()),
-      ],
-      child: const App(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          dashboardRepositoryProvider.overrideWithValue(
+            FakeDashboardRepository(),
+          ),
+        ],
+        child: const App(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Sign in'), findsOneWidget);

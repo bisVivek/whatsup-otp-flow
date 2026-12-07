@@ -4,7 +4,7 @@ import '../core/theme/app_theme.dart';
 
 enum AppButtonVariant { primary, secondary, plain, destructive }
 
-/// The one button. Full width by default, 50 tall like iOS.
+/// The one button: a pill, 48 tall, full width by default.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -43,21 +43,21 @@ class AppButton extends StatelessWidget {
 
     final (Color fill, Color ink) = switch (variant) {
       AppButtonVariant.primary => (
-          context.c(AppColors.accent),
-          context.c(AppColors.onAccent),
-        ),
+        context.c(AppColors.accent),
+        context.c(AppColors.onAccent),
+      ),
       AppButtonVariant.secondary => (
-          context.c(AppColors.card),
-          context.c(AppColors.textPrimary),
-        ),
+        context.c(AppColors.card),
+        context.c(AppColors.textPrimary),
+      ),
       AppButtonVariant.plain => (
-          const Color(0x00000000),
-          context.c(AppColors.accent),
-        ),
+        const Color(0x00000000),
+        context.c(AppColors.accentInk),
+      ),
       AppButtonVariant.destructive => (
-          context.c(AppColors.card),
-          context.c(AppColors.negative),
-        ),
+        context.c(AppColors.card),
+        context.c(AppColors.negative),
+      ),
     };
 
     final isPlain = variant == AppButtonVariant.plain;
@@ -72,8 +72,11 @@ class AppButton extends StatelessWidget {
           : Text(
               label,
               key: ValueKey(label),
-              style: (isPlain ? AppText.callout : AppText.bodyStrong)
-                  .copyWith(color: ink),
+              style: (isPlain ? AppText.callout : AppText.bodyStrong).copyWith(
+                color: ink,
+                fontSize: isPlain ? null : 15.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
     );
 
@@ -83,26 +86,29 @@ class AppButton extends StatelessWidget {
       disabledColor: isPlain
           ? const Color(0x00000000)
           : fill.withValues(alpha: 0.5),
-      minimumSize: Size(isPlain ? 0 : 44, isPlain ? 32 : 50),
+      minimumSize: Size(isPlain ? 0 : 48, isPlain ? 32 : 48),
       padding: isPlain
           ? const EdgeInsets.symmetric(horizontal: AppSpace.x1)
-          : const EdgeInsets.symmetric(horizontal: AppSpace.x5),
-      borderRadius: BorderRadius.circular(AppRadius.control),
+          : const EdgeInsets.symmetric(horizontal: AppSpace.x6),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: child,
     );
 
-    final bordered = variant == AppButtonVariant.secondary ||
+    final bordered =
+        variant == AppButtonVariant.secondary ||
             variant == AppButtonVariant.destructive
         ? DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.control),
-              border: Border.all(color: context.c(AppColors.hairline)),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(color: context.c(AppColors.field), width: 1.5),
             ),
             position: DecorationPosition.foreground,
             child: button,
           )
         : button;
 
-    return expand ? SizedBox(width: double.infinity, child: bordered) : bordered;
+    return expand
+        ? SizedBox(width: double.infinity, child: bordered)
+        : bordered;
   }
 }

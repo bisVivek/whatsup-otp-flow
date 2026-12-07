@@ -67,7 +67,9 @@ class _OtpFieldState extends State<OtpField> {
   @override
   Widget build(BuildContext context) {
     final text = _controller.text;
-    final active = _focus.hasFocus ? text.length.clamp(0, widget.length - 1) : -1;
+    final active = _focus.hasFocus
+        ? text.length.clamp(0, widget.length - 1)
+        : -1;
 
     return Semantics(
       label: 'Verification code, ${widget.length} digits',
@@ -80,7 +82,12 @@ class _OtpFieldState extends State<OtpField> {
             Row(
               children: [
                 for (var i = 0; i < widget.length; i++) ...[
-                  if (i > 0) SizedBox(width: i == widget.length ~/ 2 ? AppSpace.x4 : AppSpace.x2),
+                  if (i > 0)
+                    SizedBox(
+                      width: i == widget.length ~/ 2
+                          ? AppSpace.x4
+                          : AppSpace.x2,
+                    ),
                   Expanded(
                     child: _Box(
                       digit: i < text.length ? text[i] : '',
@@ -135,8 +142,10 @@ class _Box extends StatelessWidget {
     final border = hasError
         ? context.c(AppColors.negative)
         : active
-            ? context.c(AppColors.accent)
-            : context.c(AppColors.hairline);
+        ? context.c(AppColors.accent)
+        : digit.isNotEmpty
+        ? context.c(AppColors.field)
+        : context.c(AppColors.hairline);
 
     return AnimatedContainer(
       duration: AppMotion.quick,
@@ -144,13 +153,17 @@ class _Box extends StatelessWidget {
       height: 56,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: context.c(AppColors.card),
-        borderRadius: BorderRadius.circular(AppRadius.control),
+        color: digit.isNotEmpty
+            ? context.c(AppColors.raised)
+            : context.c(AppColors.card),
+        borderRadius: BorderRadius.circular(AppRadius.input),
         border: Border.all(color: border, width: active || hasError ? 1.5 : 1),
       ),
       child: Text(
         digit,
-        style: AppText.otpDigit.copyWith(color: context.c(AppColors.textPrimary)),
+        style: AppText.otpDigit.copyWith(
+          color: context.c(AppColors.textPrimary),
+        ),
       ),
     );
   }

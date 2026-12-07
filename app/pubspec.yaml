@@ -38,6 +38,7 @@ dependencies:
   go_router: ^18.1.4
   dio: ^5.11.1
   flutter_secure_storage: ^11.2.0
+  lottie: ^3.8.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -60,6 +61,49 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/splash/
+    - assets/login/
+
+  fonts:
+    # Display face: headings, figures and the Erizo wordmark.
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque-500.ttf
+          weight: 500
+        - asset: assets/fonts/BricolageGrotesque-600.ttf
+          weight: 600
+        - asset: assets/fonts/BricolageGrotesque-700.ttf
+          weight: 700
+        - asset: assets/fonts/BricolageGrotesque-800.ttf
+          weight: 800
+    # Reading text and controls.
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-800.ttf
+          weight: 800
+    # Latin-ext subset of the same face, for characters like ₹.
+    - family: PlusJakartaSansExt
+      fonts:
+        - asset: assets/fonts/PlusJakartaSansExt-400.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSansExt-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSansExt-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSansExt-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSansExt-800.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

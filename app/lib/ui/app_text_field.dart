@@ -3,12 +3,14 @@ import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// A single grouped text field, 52 tall, card surface.
-class AppTextField extends StatelessWidget {
+/// A single text field, 52 tall: an optional [label] above, an outlined box
+/// that turns green while focused and red on error.
+class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
     required this.controller,
     required this.placeholder,
+    this.label,
     this.icon,
     this.keyboardType,
     this.textInputAction,
@@ -23,6 +25,7 @@ class AppTextField extends StatelessWidget {
 
   final TextEditingController controller;
   final String placeholder;
+  final String? label;
   final IconData? icon;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -35,48 +38,93 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
 
   @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final muted = context.c(AppColors.textMuted);
+    final focused = _focus.hasFocus;
+    final outline = widget.hasError
+        ? context.c(AppColors.negative)
+        : focused
+        ? context.c(AppColors.accent)
+        : context.c(AppColors.field);
 
-    return AnimatedContainer(
+    final box = AnimatedContainer(
       duration: AppMotion.quick,
       curve: AppMotion.curve,
       height: 52,
       decoration: BoxDecoration(
         color: context.c(AppColors.card),
-        borderRadius: BorderRadius.circular(AppRadius.control),
+        borderRadius: BorderRadius.circular(AppRadius.input),
         border: Border.all(
-          color: hasError
-              ? context.c(AppColors.negative)
-              : context.c(AppColors.hairline),
+          color: outline,
+          width: focused || widget.hasError ? 1.5 : 1,
         ),
       ),
       child: CupertinoTextField(
-        controller: controller,
-        enabled: enabled,
-        autofocus: autofocus,
-        placeholder: placeholder,
+        controller: widget.controller,
+        focusNode: _focus,
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        placeholder: widget.placeholder,
         placeholderStyle: AppText.body.copyWith(color: muted),
         style: AppText.body.copyWith(color: context.c(AppColors.textPrimary)),
         cursorColor: context.c(AppColors.accent),
-        keyboardType: keyboardType,
-        textInputAction: textInputAction,
-        autofillHints: autofillHints,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        autofillHints: widget.autofillHints,
         autocorrect: false,
         enableSuggestions: false,
-        inputFormatters: inputFormatters,
-        onSubmitted: onSubmitted,
-        onChanged: onChanged,
+        inputFormatters: widget.inputFormatters,
+        onSubmitted: widget.onSubmitted,
+        onChanged: widget.onChanged,
         decoration: null,
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.x4),
-        prefix: icon == null
+        prefix: widget.icon == null
             ? null
             : Padding(
                 padding: const EdgeInsets.only(left: AppSpace.x4),
-                child: Icon(icon, size: 20, color: muted),
+                child: Icon(
+                  widget.icon,
+                  size: 20,
+                  color: focused ? context.c(AppColors.accent) : muted,
+                ),
               ),
         clearButtonMode: OverlayVisibilityMode.editing,
       ),
+    );
+
+    final label = widget.label;
+    if (label == null) return box;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          label,
+          style: AppText.label.copyWith(
+            color: context.c(AppColors.textPrimary),
+          ),
+        ),
+        const SizedBox(height: AppSpace.x2),
+        box,
+      ],
     );
   }
 }

@@ -42,25 +42,21 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
     };
 
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: context.c(AppColors.page),
-        border: null,
-        previousPageTitle: 'Number',
-      ),
       child: AuthLayout(
-        showBrand: false,
         title: 'Check WhatsApp',
         subtitle: Text.rich(
-          TextSpan(children: [
-            const TextSpan(text: 'We sent a 6-digit code on WhatsApp to '),
-            TextSpan(
-              text: flow.displayPhone,
-              style: TextStyle(
-                color: context.c(AppColors.textPrimary),
-                fontWeight: FontWeight.w500,
+          TextSpan(
+            children: [
+              const TextSpan(text: 'We sent a 6-digit code on WhatsApp to '),
+              TextSpan(
+                text: flow.displayPhone,
+                style: TextStyle(
+                  color: context.c(AppColors.textPrimary),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
         footer: const Text('Codes expire after 5 minutes, like most promises'),
         child: Column(
@@ -139,7 +135,8 @@ class _ResendButtonState extends State<_ResendButton> {
 
     if (left > Duration.zero) {
       final s = left.inSeconds + 1;
-      final label = 'Resend in ${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+      final label =
+          'Resend in ${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
       return SizedBox(
         height: 32,
         child: Center(

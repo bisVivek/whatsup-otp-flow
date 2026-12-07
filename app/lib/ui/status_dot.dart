@@ -5,7 +5,7 @@ import '../core/theme/app_theme.dart';
 enum StatusTone { progress, done, idle }
 
 /// The app's one signature detail: a small dot that marks state.
-/// Amber means in progress, which in this app means forever.
+/// Green means in progress, which in this app means forever.
 class StatusDot extends StatelessWidget {
   const StatusDot({super.key, this.tone = StatusTone.progress, this.size = 8});
 
@@ -29,7 +29,11 @@ class StatusDot extends StatelessWidget {
 
 /// A dot followed by a short label, e.g. "In progress".
 class StatusLabel extends StatelessWidget {
-  const StatusLabel({super.key, required this.label, this.tone = StatusTone.progress});
+  const StatusLabel({
+    super.key,
+    required this.label,
+    this.tone = StatusTone.progress,
+  });
 
   final String label;
   final StatusTone tone;
@@ -43,7 +47,9 @@ class StatusLabel extends StatelessWidget {
         const SizedBox(width: AppSpace.x2),
         Text(
           label,
-          style: AppText.footnote.copyWith(color: context.c(AppColors.textSecondary)),
+          style: AppText.footnote.copyWith(
+            color: context.c(AppColors.textSecondary),
+          ),
         ),
       ],
     );

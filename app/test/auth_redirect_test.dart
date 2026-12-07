@@ -10,12 +10,27 @@ void main() {
   const signedOut = AsyncData<Object?>(null);
   const signedIn = AsyncData<Object?>(testUser);
 
-  String? go(AsyncValue<Object?> auth, String at, {bool codeSent = false}) =>
-      authRedirect(auth: auth, location: at, codeSent: codeSent);
+  String? go(
+    AsyncValue<Object?> auth,
+    String at, {
+    bool codeSent = false,
+    bool splashDone = true,
+  }) => authRedirect(
+    auth: auth,
+    location: at,
+    codeSent: codeSent,
+    splashDone: splashDone,
+  );
 
   test('holds on splash while the stored session is checked', () {
     expect(go(restoring, Routes.home), Routes.splash);
     expect(go(restoring, Routes.splash), isNull);
+  });
+
+  test('holds on splash until it has played, even with the session known', () {
+    expect(go(signedOut, Routes.splash, splashDone: false), isNull);
+    expect(go(signedIn, Routes.splash, splashDone: false), isNull);
+    expect(go(signedOut, Routes.login, splashDone: false), Routes.splash);
   });
 
   test('signed out users land on login', () {
