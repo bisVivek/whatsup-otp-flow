@@ -1,54 +1,20 @@
 import 'package:app_login/app.dart';
 import 'package:app_login/core/storage/token_storage.dart';
 import 'package:app_login/features/auth/data/auth_repository.dart';
-import 'package:app_login/features/home/data/dashboard_repository.dart';
-import 'package:app_login/features/home/domain/dashboard.dart';
+import 'package:app_login/features/home/presentation/home_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fakes.dart';
 
-class FakeDashboardRepository implements DashboardRepository {
-  @override
-  Future<Dashboard> fetch() async => Dashboard(
-    title: 'Coming soon',
-    quip: 'Nothing to see yet. We checked twice',
-    progress: LaunchProgress(
-      percent: 97,
-      status: 'Building',
-      caption: 'The last 3% is the hard part',
-      stuckSince: DateTime(2026, 3, 14),
-      daysStuck: 255,
-    ),
-    stats: const [
-      Stat(label: 'Features shipped', value: '0', note: 'Same as last month'),
-      Stat(label: 'Meetings about it', value: '14', note: '+6 vs last week'),
-      Stat(label: 'Coffee', value: '38 L', note: 'Steady'),
-    ],
-    roadmap: const [
-      RoadmapItem(
-        title: 'Dark mode',
-        status: 'Shipped',
-        state: RoadmapState.shipped,
-      ),
-    ],
-    notifyLaunch: false,
-  );
-
-  @override
-  Future<bool> setNotifyLaunch(bool value) async => value;
-}
-
 void main() {
-  testWidgets('WhatsApp number, code, then the coming soon dashboard', (
-    tester,
-  ) async {
+  testWidgets('WhatsApp number, code, then the shop', (tester) async {
     tester.view.physicalSize = const Size(1179, 2556);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    // The login rider rides on the spot forever, so nothing would settle;
-    // with reduced motion it stands still (see rider_intro_test.dart).
+    // The login rider and the home carousel move forever, so nothing would
+    // settle; with reduced motion they stand still.
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -58,9 +24,6 @@ void main() {
         overrides: [
           tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
-          dashboardRepositoryProvider.overrideWithValue(
-            FakeDashboardRepository(),
-          ),
         ],
         child: const App(),
       ),
@@ -93,8 +56,17 @@ void main() {
     await tester.enterText(find.byType(CupertinoTextField), '123456');
     await tester.pumpAndSettle();
 
-    expect(find.text('Coming soon'), findsWidgets);
-    expect(find.text('Days at 97%'), findsOneWidget);
-    expect(find.text('Features shipped'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.bySemanticsLabel('HASS AVOCADO'), findsOneWidget);
+    expect(find.bySemanticsLabel('Basket, 0 items'), findsOneWidget);
+
+    // Sign out from the profile tab, after a confirm, lands on sign in.
+    await tester.tap(find.bySemanticsLabel('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsOneWidget);
   });
 }

@@ -6,7 +6,7 @@ import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/otp_flow_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/verify_code_screen.dart';
-import '../../features/home/presentation/home_screen.dart';
+import '../../features/home/presentation/shop_shell.dart';
 import '../../ui/splash_screen.dart';
 import 'routes.dart';
 import 'splash_gate.dart';
@@ -59,7 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.home,
         pageBuilder: (context, state) =>
-            const CupertinoPage(child: HomeScreen()),
+            const CupertinoPage(child: ShopShell()),
       ),
       GoRoute(
         path: Routes.login,
